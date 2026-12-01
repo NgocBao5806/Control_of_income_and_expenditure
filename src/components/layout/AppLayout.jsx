@@ -183,8 +183,8 @@ export function AppLayout({
 
       {/* Main Column */}
       <div className="flex min-h-screen flex-col lg:pl-64">
-        {/* Top Bar (Sticky) */}
-        <header className="sticky top-0 z-20 border-b border-slate-200/90 bg-slate-50/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90">
+        {/* Top Bar (Sticky with iOS safe-area top inset) */}
+        <header className="pt-safe sticky top-0 z-20 border-b border-slate-200/90 bg-slate-50/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2.5 lg:hidden">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-blue-600">
