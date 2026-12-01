@@ -8,9 +8,9 @@ import {
 } from '../../constants/defaults';
 import { formatInputNumber, parseAmountInput } from '../../utils/formatters';
 
-export function WalletModal({ isOpen, initialWallet, onClose, onSave }) {
+export function WalletModal({ isOpen, initialWallet, defaultType = 'bank', onClose, onSave }) {
   const [name, setName] = useState('');
-  const [type, setType] = useState('bank');
+  const [type, setType] = useState(defaultType);
   const [provider, setProvider] = useState('');
   const [presetSearch, setPresetSearch] = useState('');
   const [initialBalanceText, setInitialBalanceText] = useState('');
@@ -26,15 +26,17 @@ export function WalletModal({ isOpen, initialWallet, onClose, onSave }) {
       setInitialBalanceText(formatInputNumber(initialWallet.initial_balance));
       setColor(initialWallet.color || '#1D4ED8');
     } else {
+      const nextType = defaultType || 'bank';
+      const typeMeta = WALLET_TYPES.find((t) => t.value === nextType) || WALLET_TYPES[1];
       setName('');
-      setType('bank');
+      setType(nextType);
       setProvider('');
       setInitialBalanceText('');
-      setColor('#1D4ED8');
+      setColor(typeMeta.defaultColor);
     }
     setPresetSearch('');
     setError('');
-  }, [isOpen, initialWallet]);
+  }, [isOpen, initialWallet, defaultType]);
 
   useEffect(() => {
     if (!isOpen) return;

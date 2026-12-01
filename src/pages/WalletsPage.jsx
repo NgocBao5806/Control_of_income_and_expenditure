@@ -26,6 +26,7 @@ export function WalletsPage({
   monthKey,
   wallets,
   walletBalances,
+  usedWalletIds,
   totalAssets,
   categories,
   currentBudget,
@@ -48,6 +49,8 @@ export function WalletsPage({
 }) {
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [editingWallet, setEditingWallet] = useState(null);
+  const [defaultWalletType, setDefaultWalletType] = useState('bank');
+  const [walletGroupFilter, setWalletGroupFilter] = useState('all'); // 'all' | 'cash' | 'bank' | 'e_wallet' | 'other'
 
   // Monthly budget form state
   const [limitText, setLimitText] = useState('');
@@ -71,6 +74,64 @@ export function WalletsPage({
 
   const activeWallets = wallets.filter((w) => !w.is_archived);
   const typeLabelMap = Object.fromEntries(WALLET_TYPES.map((t) => [t.value, t.label]));
+
+  // Hide empty placeholder generic "Ngân hàng" / "Ví điện tử" from individual cards
+  // so the top summary group cards act as the true totals of individual banks & e-wallets.
+  const isUnusedGenericGroupWallet = (w) => {
+    const normalized = (w.name || '').trim().toLowerCase();
+    const isGenericName =
+      (w.type === 'bank' && normalized === 'ngân hàng' && !w.provider) ||
+      (w.type === 'e_wallet' && normalized === 'ví điện tử' && !w.provider);
+    if (!isGenericName) return false;
+    const bal = walletBalances[w.id] ?? w.initial_balance ?? 0;
+    const hasTx = usedWalletIds ? usedWalletIds.has(w.id) : false;
+    return Number(w.initial_balance || 0) === 0 && Number(bal) === 0 && !hasTx;
+  };
+
+  const individualWallets = activeWallets.filter((w) => !isUnusedGenericGroupWallet(w));
+
+  const groupSummaries = [
+    {
+      type: 'cash',
+      title: 'Tổng Tiền mặt',
+      icon: 'money',
+      color: '#059669',
+      addLabel: 'Thêm ví tiền mặt',
+    },
+    {
+      type: 'bank',
+      title: 'Tổng Ngân hàng',
+      icon: 'bank',
+      color: '#1D4ED8',
+      addLabel: 'Thêm ngân hàng',
+    },
+    {
+      type: 'e_wallet',
+      title: 'Tổng Ví điện tử',
+      icon: 'device-mobile',
+      color: '#0284C7',
+      addLabel: 'Thêm ví điện tử',
+    },
+  ].map((group) => {
+    const members = activeWallets.filter((w) => w.type === group.type);
+    const visibleMembers = individualWallets.filter((w) => w.type === group.type);
+    const total = members.reduce((sum, w) => sum + (walletBalances[w.id] ?? w.initial_balance ?? 0), 0);
+    return {
+      ...group,
+      total,
+      members: visibleMembers,
+    };
+  });
+
+  const filteredIndividualWallets = individualWallets.filter((w) =>
+    walletGroupFilter === 'all' ? true : w.type === walletGroupFilter
+  );
+
+  const openAddWalletOfType = (targetType = 'bank') => {
+    setEditingWallet(null);
+    setDefaultWalletType(targetType);
+    setWalletModalOpen(true);
+  };
 
   const handleBudgetSubmit = (e) => {
     e.preventDefault();
@@ -108,7 +169,7 @@ export function WalletsPage({
               {formatVND(totalAssets)}
             </p>
             <p className="mt-1 text-xs text-slate-400">
-              Đang theo dõi {activeWallets.length} nguồn tiền hoạt động
+              Đang theo dõi {individualWallets.length} nguồn tiền chi tiết
             </p>
           </div>
 
@@ -123,10 +184,7 @@ export function WalletsPage({
             </button>
             <button
               type="button"
-              onClick={() => {
-                setEditingWallet(null);
-                setWalletModalOpen(true);
-              }}
+              onClick={() => openAddWalletOfType('bank')}
               className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
             >
               <Plus size={17} weight="bold" aria-hidden="true" />
@@ -136,78 +194,201 @@ export function WalletsPage({
         </div>
       </section>
 
-      {/* Wallets Grid */}
-      <section aria-label="Danh sách nguồn tiền">
-        <h3 className="mb-3 text-sm font-bold text-slate-900 sm:text-base dark:text-white">
-          Nguồn tiền của bạn
-        </h3>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {activeWallets.map((w) => {
-            const bal = walletBalances[w.id] ?? w.initial_balance;
+      {/* Group Summary Cards: Tiền mặt / Tổng Ngân hàng / Tổng Ví điện tử */}
+      <section aria-label="Tổng hợp theo nhóm nguồn tiền">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 sm:text-base dark:text-white">
+              Tổng hợp theo nhóm nguồn tiền
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Tự động cộng tổng các ngân hàng lẻ và ví điện tử lẻ · Chạm vào từng nhóm để lọc bên dưới
+            </p>
+          </div>
+          {walletGroupFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => setWalletGroupFilter('all')}
+              className="cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/60"
+            >
+              Hiện tất cả
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {groupSummaries.map((group) => {
+            const isSelected = walletGroupFilter === group.type;
             return (
               <div
-                key={w.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                key={group.type}
+                role="button"
+                tabIndex={0}
+                onClick={() =>
+                  setWalletGroupFilter((prev) => (prev === group.type ? 'all' : group.type))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setWalletGroupFilter((prev) => (prev === group.type ? 'all' : group.type));
+                  }
+                }}
+                className={`flex cursor-pointer flex-col justify-between rounded-2xl border bg-white p-4 shadow-xs transition-all hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:bg-slate-900 ${
+                  isSelected
+                    ? 'border-blue-600 ring-1 ring-blue-600 dark:border-blue-400 dark:ring-blue-400'
+                    : 'border-slate-200 dark:border-slate-800'
+                }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3">
                     <span
-                      className="flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-2xs"
-                      style={{ backgroundColor: w.color }}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-2xs"
+                      style={{ backgroundColor: group.color }}
                     >
-                      <DynamicIcon name={w.icon} size={22} weight="duotone" />
+                      <DynamicIcon name={group.icon} size={22} weight="duotone" />
                     </span>
                     <div>
-                      <p className="text-sm font-bold text-slate-950 dark:text-white">{w.name}</p>
+                      <p className="text-sm font-bold text-slate-950 dark:text-white">{group.title}</p>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {typeLabelMap[w.type] || 'Khác'}
-                        {w.provider && w.provider !== w.name ? ` · ${w.provider}` : ''}
+                        {group.members.length > 0
+                          ? `${group.members.length} tài khoản lẻ`
+                          : 'Chưa thêm tài khoản lẻ'}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingWallet(w);
-                        setWalletModalOpen(true);
-                      }}
-                      aria-label={`Sửa ví ${w.name}`}
-                      className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-blue-700 dark:text-slate-400 dark:hover:bg-slate-800"
-                    >
-                      <PencilSimple size={16} weight="bold" aria-hidden="true" />
-                    </button>
-                    {activeWallets.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => onArchiveWallet(w)}
-                        aria-label={`Ẩn ví ${w.name}`}
-                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:text-slate-400 dark:hover:bg-rose-950/60"
-                      >
-                        <Trash size={16} weight="bold" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openAddWalletOfType(group.type);
+                    }}
+                    aria-label={group.addLabel}
+                    title={group.addLabel}
+                    className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-blue-400 dark:hover:text-blue-300"
+                  >
+                    <Plus size={16} weight="bold" aria-hidden="true" />
+                  </button>
                 </div>
 
                 <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Số dư hiện tại</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Tổng số dư nhóm</p>
                   <p
                     className={`mt-0.5 text-xl font-bold tabular-nums ${
-                      bal < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-slate-950 dark:text-white'
+                      group.total < 0
+                        ? 'text-rose-700 dark:text-rose-400'
+                        : 'text-slate-950 dark:text-white'
                     }`}
                   >
-                    {formatVND(bal)}
+                    {formatVND(group.total)}
                   </p>
-                  <p className="mt-1 text-[11px] text-slate-400 tabular-nums">
-                    Số dư ban đầu: {formatVND(w.initial_balance)}
+                  <p className="mt-1 truncate text-[11px] text-slate-400">
+                    {group.members.length > 0
+                      ? group.members.map((m) => m.name).join(' · ')
+                      : `Bấm + để ${group.addLabel.toLowerCase()}`}
                   </p>
                 </div>
               </div>
             );
           })}
         </div>
+      </section>
+
+      {/* Individual Wallets Grid */}
+      <section aria-label="Chi tiết từng nguồn tiền">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-slate-900 sm:text-base dark:text-white">
+            Chi tiết từng nguồn tiền
+            {walletGroupFilter !== 'all' ? ` (${typeLabelMap[walletGroupFilter]})` : ''}
+          </h3>
+          <span className="text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400">
+            {filteredIndividualWallets.length} nguồn tiền
+          </span>
+        </div>
+
+        {filteredIndividualWallets.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center dark:border-slate-700 dark:bg-slate-900">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Chưa có tài khoản lẻ nào trong nhóm này
+            </p>
+            <button
+              type="button"
+              onClick={() => openAddWalletOfType(walletGroupFilter === 'all' ? 'bank' : walletGroupFilter)}
+              className="mt-3 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-blue-700 px-4 text-xs font-semibold text-white hover:bg-blue-800"
+            >
+              <Plus size={15} weight="bold" aria-hidden="true" />
+              <span>Thêm ngay</span>
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {filteredIndividualWallets.map((w) => {
+              const bal = walletBalances[w.id] ?? w.initial_balance;
+              return (
+                <div
+                  key={w.id}
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className="flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-2xs"
+                        style={{ backgroundColor: w.color }}
+                      >
+                        <DynamicIcon name={w.icon} size={22} weight="duotone" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-bold text-slate-950 dark:text-white">{w.name}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {typeLabelMap[w.type] || 'Khác'}
+                          {w.provider && w.provider !== w.name ? ` · ${w.provider}` : ''}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingWallet(w);
+                          setWalletModalOpen(true);
+                        }}
+                        aria-label={`Sửa ví ${w.name}`}
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-blue-700 dark:text-slate-400 dark:hover:bg-slate-800"
+                      >
+                        <PencilSimple size={16} weight="bold" aria-hidden="true" />
+                      </button>
+                      {activeWallets.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => onArchiveWallet(w)}
+                          aria-label={`Ẩn ví ${w.name}`}
+                          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-700 dark:text-slate-400 dark:hover:bg-rose-950/60"
+                        >
+                          <Trash size={16} weight="bold" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 border-t border-slate-100 pt-3 dark:border-slate-800">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Số dư hiện tại</p>
+                    <p
+                      className={`mt-0.5 text-xl font-bold tabular-nums ${
+                        bal < 0 ? 'text-rose-700 dark:text-rose-400' : 'text-slate-950 dark:text-white'
+                      }`}
+                    >
+                      {formatVND(bal)}
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-400 tabular-nums">
+                      Số dư ban đầu: {formatVND(w.initial_balance)}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Budget & Heatmap Threshold + Category Manager */}
@@ -479,6 +660,7 @@ export function WalletsPage({
       <WalletModal
         isOpen={walletModalOpen}
         initialWallet={editingWallet}
+        defaultType={defaultWalletType}
         onClose={() => setWalletModalOpen(false)}
         onSave={(payload) => {
           onSaveWallet(payload);

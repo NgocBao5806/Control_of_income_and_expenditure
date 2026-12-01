@@ -241,6 +241,15 @@ export default function App() {
     [data.wallets, walletBalances]
   );
 
+  const usedWalletIds = useMemo(() => {
+    const ids = new Set();
+    for (const tx of data.transactions) {
+      if (tx.wallet_id) ids.add(tx.wallet_id);
+      if (tx.to_wallet_id) ids.add(tx.to_wallet_id);
+    }
+    return ids;
+  }, [data.transactions]);
+
   const currentBudget = useMemo(
     () => data.monthly_budgets.find((b) => b.month === monthKey) || null,
     [data.monthly_budgets, monthKey]
@@ -977,6 +986,7 @@ export default function App() {
           monthKey={monthKey}
           wallets={data.wallets}
           walletBalances={walletBalances}
+          usedWalletIds={usedWalletIds}
           totalAssets={totalAssets}
           categories={data.categories}
           currentBudget={currentBudget}

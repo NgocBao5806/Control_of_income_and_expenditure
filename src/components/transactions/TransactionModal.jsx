@@ -45,7 +45,24 @@ export function TransactionModal({
   onQuickAddCategory,
   onQuickAddWallet,
 }) {
-  const activeWallets = wallets.filter((w) => !w.is_archived);
+  const rawActiveWallets = wallets.filter((w) => !w.is_archived);
+  const hasSpecificBank = rawActiveWallets.some(
+    (w) => w.type === 'bank' && (w.name || '').trim().toLowerCase() !== 'ngân hàng'
+  );
+  const hasSpecificEwallet = rawActiveWallets.some(
+    (w) => w.type === 'e_wallet' && (w.name || '').trim().toLowerCase() !== 'ví điện tử'
+  );
+  const activeWallets = rawActiveWallets.filter((w) => {
+    const normalized = (w.name || '').trim().toLowerCase();
+    const isInitialZero = Number(w.initial_balance || 0) === 0;
+    if (hasSpecificBank && w.type === 'bank' && normalized === 'ngân hàng' && !w.provider && isInitialZero) {
+      return initialTx?.wallet_id === w.id || initialTx?.to_wallet_id === w.id;
+    }
+    if (hasSpecificEwallet && w.type === 'e_wallet' && normalized === 'ví điện tử' && !w.provider && isInitialZero) {
+      return initialTx?.wallet_id === w.id || initialTx?.to_wallet_id === w.id;
+    }
+    return true;
+  });
   const amountRef = useRef(null);
   const newCatInputRef = useRef(null);
   const newWalletInputRef = useRef(null);
