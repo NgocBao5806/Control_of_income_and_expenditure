@@ -12,6 +12,7 @@ import {
   Trash,
 } from '@phosphor-icons/react';
 import { DynamicIcon } from '../components/common/IconRenderer';
+import { PwaInstallCard } from '../components/common/PwaInstallCard';
 import { WalletModal } from '../components/wallets/WalletModal';
 import {
   CATEGORY_ICON_OPTIONS,
@@ -472,6 +473,8 @@ export function WalletsPage({
           </div>
         </div>
       </section>
+
+      <PwaInstallCard />
 
       <WalletModal
         isOpen={walletModalOpen}

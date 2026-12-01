@@ -62,8 +62,8 @@ Chu kỳ 1 tháng (VD: Tháng 12/2026)
 - [x] Khởi tạo repository và tài liệu mô tả dự án (`README.md`)
 - [x] Chốt nền tảng (Web App / PWA) và công nghệ (`React + Vite + Tailwind CSS + Supabase`)
 - [x] **Giai đoạn 1 (MVP Local):** Thiết kế hệ thống giao diện (`MASTER.md`), cấu trúc dữ liệu và hoàn thiện ứng dụng chạy cục bộ (`Lịch nhiệt theo ngày/tuần`, `Sổ giao dịch`, `Biểu đồ ngày/tuần`, `Đa ngân hàng & ví điện tử`, `Khoản nợ`, `Xóa theo ngày/tháng/năm`)
-- [x] **Giai đoạn 2 (Cloud & Đồng bộ):** Hoàn thiện `supabase/schema.sql` (6 bảng + RLS + Realtime), màn hình đăng nhập Email + Google, dịch vụ đồng bộ Cloud và chuyển dữ liệu Local → Cloud (chỉ cần điền `.env.local` để kích hoạt)
-- [ ] **Giai đoạn 3 (PWA & Phát hành):** Đóng gói PWA hoàn chỉnh và triển khai lên Vercel
+- [x] **Giai đoạn 2 (Cloud & Đồng bộ):** Hoàn thiện `supabase/schema.sql` (6 bảng + RLS + Realtime), màn hình đăng nhập Email + Google, dịch vụ đồng bộ Cloud và chuyển dữ liệu Local → Cloud
+- [x] **Giai đoạn 3 (PWA & Phát hành):** Đóng gói PWA (`vite-plugin-pwa`, icon PNG Android/iOS, nút cài đặt ra màn hình chính), tách bundle tối ưu tốc độ, cấu hình `vercel.json` và hướng dẫn deploy tại `rules/phase3_deploy_guide.md`
 
 ---
 
