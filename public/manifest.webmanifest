@@ -1,0 +1,16 @@
+{
+  "name": "Control of Income and Expenditure",
+  "short_name": "Thu Chi",
+  "description": "Quản lý thu nhập và chi tiêu cá nhân theo chu kỳ tháng, quan sát chi tiết theo từng ngày.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F172A",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

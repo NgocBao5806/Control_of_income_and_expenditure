@@ -61,12 +61,30 @@ Chu kỳ 1 tháng (VD: Tháng 12/2026)
 
 - [x] Khởi tạo repository và tài liệu mô tả dự án (`README.md`)
 - [x] Chốt nền tảng (Web App / PWA) và công nghệ (`React + Vite + Tailwind CSS + Supabase`)
-- [ ] **Giai đoạn 1 (MVP Local):** Chốt tính năng cốt lõi, thiết kế cấu trúc dữ liệu (Chu kỳ tháng – Ngày – Giao dịch) và xây dựng giao diện nhập/xem thu chi theo từng ngày
-- [ ] **Giai đoạn 2 (Cloud & Đồng bộ):** Kết nối Supabase để lưu trữ dữ liệu, thêm đăng nhập cá nhân và đồng bộ giữa máy tính & điện thoại
-- [ ] **Giai đoạn 3 (PWA & Phát hành):** Đóng gói PWA, bổ sung biểu đồ/tổng kết cuối tháng và triển khai lên Vercel
+- [x] **Giai đoạn 1 (MVP Local):** Thiết kế hệ thống giao diện (`MASTER.md`), cấu trúc dữ liệu và hoàn thiện ứng dụng chạy cục bộ (`Lịch nhiệt theo ngày/tuần`, `Sổ giao dịch`, `Biểu đồ ngày/tuần`, `Đa ngân hàng & ví điện tử`, `Khoản nợ`, `Xóa theo ngày/tháng/năm`)
+- [x] **Giai đoạn 2 (Cloud & Đồng bộ):** Hoàn thiện `supabase/schema.sql` (6 bảng + RLS + Realtime), màn hình đăng nhập Email + Google, dịch vụ đồng bộ Cloud và chuyển dữ liệu Local → Cloud (chỉ cần điền `.env.local` để kích hoạt)
+- [ ] **Giai đoạn 3 (PWA & Phát hành):** Đóng gói PWA hoàn chỉnh và triển khai lên Vercel
 
 ---
 
-## 📄 Ghi chú
+## 🚀 Chạy dự án trên máy cá nhân
 
-Dự án đang trong giai đoạn khởi tạo. Các hướng dẫn cài đặt, cấu trúc thư mục và tài liệu kỹ thuật sẽ được cập nhật khi bắt đầu triển khai mã nguồn.
+```bash
+npm install
+npm run dev
+```
+
+Mở trình duyệt tại `http://localhost:5173` để sử dụng ngay (mặc định lưu cục bộ bằng `LocalStorage`).
+
+### Bật đồng bộ Cloud với Supabase (Giai đoạn 2)
+
+1. Tạo dự án miễn phí tại https://supabase.com (chọn Region **Singapore**).
+2. Mở **SQL Editor** trên Supabase, chạy toàn bộ nội dung file `supabase/schema.sql`.
+3. Sao chép `.env.example` thành `.env.local` và điền `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` của bạn.
+4. Khởi động lại `npm run dev` — màn hình Đăng nhập (Email + Google) và đồng bộ Realtime đa thiết bị sẽ tự động kích hoạt.
+
+Build bản production:
+
+```bash
+npm run build
+```

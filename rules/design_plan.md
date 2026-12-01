@@ -47,6 +47,7 @@ erDiagram
         text type "income | expense | transfer"
         bigint amount
         date transaction_date "YYYY-MM-DD"
+        time transaction_time "HH:MM (optional)"
         uuid wallet_id FK
         uuid to_wallet_id FK "nullable, chỉ dùng cho transfer"
         uuid category_id FK "nullable khi transfer"
@@ -60,6 +61,32 @@ erDiagram
         text month "YYYY-MM"
         bigint expense_limit
         bigint daily_warning_threshold "nullable"
+        text note
+        timestamptz created_at
+    }
+
+    DEBTS {
+        uuid id PK
+        uuid user_id FK
+        text name
+        text source_type "bank | e_wallet | other"
+        text provider "Vietcombank | MoMo | ShopeePay..."
+        bigint total_amount
+        bigint initial_paid
+        bigint monthly_payment
+        int due_day "1-31 (nullable)"
+        text color
+        text note
+        timestamptz created_at
+    }
+
+    DEBT_PAYMENTS {
+        uuid id PK
+        uuid debt_id FK
+        bigint amount
+        date payment_date "YYYY-MM-DD"
+        uuid wallet_id FK "nullable"
+        uuid transaction_id FK "nullable"
         text note
         timestamptz created_at
     }
