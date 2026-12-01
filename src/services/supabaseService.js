@@ -156,6 +156,12 @@ export const supabaseService = {
     if (error) throw error;
   },
 
+  async updatePassword(newPassword) {
+    const client = ensureClient();
+    const { error } = await client.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+  },
+
   async signOut() {
     const client = ensureClient();
     const { error } = await client.auth.signOut();

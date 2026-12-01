@@ -4,6 +4,7 @@ import {
   ArrowsLeftRight,
   CloudCheck,
   DownloadSimple,
+  Key,
   PencilSimple,
   Plus,
   SignIn,
@@ -45,12 +46,17 @@ export function WalletsPage({
   syncStatus = 'local',
   onRefreshCloud,
   onRequestAuth,
+  onUpdatePassword,
   onSignOut,
 }) {
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [editingWallet, setEditingWallet] = useState(null);
   const [defaultWalletType, setDefaultWalletType] = useState('bank');
   const [walletGroupFilter, setWalletGroupFilter] = useState('all'); // 'all' | 'cash' | 'bank' | 'e_wallet' | 'other'
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
 
   // Monthly budget form state
   const [limitText, setLimitText] = useState('');
@@ -641,6 +647,21 @@ export function WalletsPage({
               </>
             )}
 
+            {userEmail && onUpdatePassword && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPasswordForm((prev) => !prev);
+                  setPasswordError('');
+                  setNewPassword('');
+                }}
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                <Key size={16} weight="bold" aria-hidden="true" />
+                <span>Đặt mật khẩu</span>
+              </button>
+            )}
+
             {userEmail && onSignOut && (
               <button
                 type="button"
@@ -653,6 +674,64 @@ export function WalletsPage({
             )}
           </div>
         </div>
+
+        {/* Quick Set/Change Password (helps Google users stay logged in permanently on iPhone PWA) */}
+        {userEmail && showPasswordForm && onUpdatePassword && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (newPassword.length < 6) {
+                setPasswordError('Mật khẩu phải có ít nhất 6 ký tự.');
+                return;
+              }
+              setPasswordBusy(true);
+              setPasswordError('');
+              try {
+                await onUpdatePassword(newPassword);
+                setShowPasswordForm(false);
+                setNewPassword('');
+              } catch (err) {
+                setPasswordError(err?.message || 'Không thể đặt mật khẩu.');
+              } finally {
+                setPasswordBusy(false);
+              }
+            }}
+            className="mt-4 rounded-xl border border-blue-200 bg-blue-50/50 p-3.5 dark:border-blue-900/70 dark:bg-slate-950/60"
+          >
+            <p className="text-xs font-bold text-slate-900 dark:text-white">
+              Đặt mật khẩu đăng nhập cho {userEmail}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+              Sau khi đặt mật khẩu, bạn có thể đăng nhập bằng Email + Mật khẩu này trên app màn hình chính iPhone để tự nhớ tài khoản vĩnh viễn (dùng chung 100% dữ liệu với tài khoản Google của bạn).
+            </p>
+            {passwordError && (
+              <p role="alert" className="mt-2 text-xs font-medium text-rose-600 dark:text-rose-400">
+                {passwordError}
+              </p>
+            )}
+            <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
+              <input
+                type="password"
+                minLength={6}
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => {
+                  setNewPassword(e.target.value);
+                  setPasswordError('');
+                }}
+                placeholder="Nhập mật khẩu mới (ít nhất 6 ký tự)"
+                className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
+              />
+              <button
+                type="submit"
+                disabled={passwordBusy}
+                className="h-10 cursor-pointer rounded-xl bg-blue-700 px-4 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60 dark:bg-blue-600"
+              >
+                {passwordBusy ? 'Đang lưu...' : 'Lưu mật khẩu'}
+              </button>
+            </div>
+          </form>
+        )}
       </section>
 
       <PwaInstallCard />

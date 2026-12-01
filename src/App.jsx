@@ -90,12 +90,18 @@ export default function App() {
     dataService.saveTheme(theme);
   }, [theme]);
 
-  // Persist to localStorage ONLY when in local mode
+  // Persist to localStorage (local mode) or per-user fast cache (cloud mode)
   useEffect(() => {
     if (!isCloudActive) {
       dataService.saveAll(data);
+    } else if (userId && data.wallets.length > 0) {
+      try {
+        localStorage.setItem(`cie_cloud_cache_${userId}`, JSON.stringify(data));
+      } catch {
+        // ignore storage quota errors
+      }
     }
-  }, [data, isCloudActive]);
+  }, [data, isCloudActive, userId]);
 
   // Listen to Supabase auth session
   useEffect(() => {
@@ -183,7 +189,22 @@ export default function App() {
   useEffect(() => {
     if (!isCloudActive || !userId) return;
 
-    loadCloudData(userId, { checkMigration: true });
+    // Show cached user data immediately on reopen while refreshing silently from Cloud
+    let hasCache = false;
+    try {
+      const cachedRaw = localStorage.getItem(`cie_cloud_cache_${userId}`);
+      if (cachedRaw) {
+        const parsed = JSON.parse(cachedRaw);
+        if (Array.isArray(parsed.wallets) && parsed.wallets.length > 0) {
+          setData(parsed);
+          hasCache = true;
+        }
+      }
+    } catch {
+      // ignore corrupted cache
+    }
+
+    loadCloudData(userId, { checkMigration: !hasCache, silent: hasCache });
 
     const unsubscribe = supabaseService.subscribeToUserChanges(userId, () => {
       loadCloudData(userId, { checkMigration: false, silent: true });
@@ -874,9 +895,21 @@ export default function App() {
     showToast(`Đã xóa ${totalRemoved} mục trong ${periodLabel}.`);
   };
 
+  const handleUpdatePassword = async (newPassword) => {
+    await supabaseService.updatePassword(newPassword);
+    showToast('Đã lưu mật khẩu! Bạn có thể đăng nhập bằng Email + Mật khẩu này trên iPhone.');
+  };
+
   const handleSignOut = async () => {
     if (!window.confirm('Bạn muốn đăng xuất khỏi tài khoản Cloud?')) return;
     try {
+      if (userId) {
+        try {
+          localStorage.removeItem(`cie_cloud_cache_${userId}`);
+        } catch {
+          // ignore
+        }
+      }
       await supabaseService.signOut();
       showToast('Đã đăng xuất.');
     } catch (err) {
@@ -1005,6 +1038,7 @@ export default function App() {
           syncStatus={syncStatus}
           onRefreshCloud={() => loadCloudData(userId, { silent: true })}
           onRequestAuth={() => setLocalOverride(false)}
+          onUpdatePassword={handleUpdatePassword}
           onSignOut={handleSignOut}
         />
       )}

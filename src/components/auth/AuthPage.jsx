@@ -42,6 +42,11 @@ export function AuthPage({ theme, onToggleTheme, onContinueLocal }) {
   const [error, setError] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
 
+  const isIosStandalone =
+    typeof window !== 'undefined' &&
+    /iphone|ipad|ipod/i.test(window.navigator.userAgent || '') &&
+    (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -181,6 +186,12 @@ export function AuthPage({ theme, onToggleTheme, onContinueLocal }) {
               <GoogleLogo />
               <span>{googleLoading ? 'Đang chuyển tới Google...' : 'Tiếp tục với Google'}</span>
             </button>
+
+            {isIosStandalone && (
+              <p className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-[11px] leading-relaxed text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-200">
+                <strong>Mẹo giữ đăng nhập trên iPhone:</strong> Hãy đăng nhập bằng <strong>Email + Mật khẩu</strong> bên dưới để iPhone tự nhớ tài khoản vĩnh viễn (đăng nhập Google trên app màn hình chính bị iOS tách khỏi Safari).
+              </p>
+            )}
 
             <div className="my-5 flex items-center gap-3">
               <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
