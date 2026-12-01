@@ -26,46 +26,44 @@ Chu kỳ 1 tháng (VD: Tháng 12/2026)
 
 ---
 
-## ✨ Tính năng chính (Dự kiến)
+## ✨ Tính năng chính (Phiên bản MVP)
 
-1. **Quản lý theo chu kỳ 1 tháng**
-   - Tạo và chuyển đổi giữa các chu kỳ tháng.
-   - Xem tổng quan tháng: Tổng thu nhập, Tổng chi tiêu, Số dư ròng (Thu - Chi).
-   - Thiết lập ngân sách / hạn mức chi tiêu cho cả tháng (tùy chọn).
+1. **Quản lý theo chu kỳ tháng dương lịch**
+   - Chuyển đổi linh hoạt giữa các tháng dương lịch (từ ngày 01 đến cuối tháng).
+   - Xem tổng quan tháng: Tổng thu nhập, Tổng chi tiêu, Chênh lệch ròng (Thu − Chi) và tiến độ hạn mức tháng.
 
-2. **Tách và quan sát chi tiết theo từng ngày**
-   - Ghi nhận giao dịch **Thu** hoặc **Chi** gắn với ngày cụ thể.
-   - Xem danh sách hoặc lịch (Calendar view) hiển thị tổng thu/chi của từng ngày trong tháng.
-   - Theo dõi số dư lũy kế theo từng ngày để biết mức chi tiêu có đang nằm trong tầm kiểm soát hay không.
+2. **Lịch quan sát chi tiết theo từng ngày (Calendar View)**
+   - Hiển thị lịch cả tháng với tổng thu/chi của từng ngày và **màu sắc thể hiện mức độ chi tiêu** (Heatmap).
+   - Chọn bất kỳ ngày nào để xem, thêm, sửa, xóa ngay các giao dịch phát sinh trong ngày đó.
 
-3. **Phân loại danh mục**
-   - **Thu nhập**: Lương, thưởng, thu nhập phụ, khác...
-   - **Chi tiêu**: Ăn uống, đi lại, sinh hoạt/hóa đơn, mua sắm, giải trí, tiết kiệm...
+3. **Quản lý nhiều nguồn tiền (Ví)**
+   - Theo dõi số dư riêng của từng nguồn: **Tiền mặt**, **Ngân hàng**, **Ví điện tử**...
+   - Hỗ trợ giao dịch **Chuyển khoản nội bộ** giữa các ví (không bị tính nhầm thành thu nhập hay chi tiêu).
 
-4. **Báo cáo & Trực quan hóa**
-   - Biểu đồ chi tiêu theo từng ngày trong tháng (phát hiện những ngày chi tiêu đột biến).
-   - Biểu đồ cơ cấu chi tiêu theo danh mục.
-   - So sánh tình hình thu chi giữa các tháng.
+4. **Phân loại danh mục & Biểu đồ trực quan**
+   - Phân loại danh mục **Thu nhập** (Lương, thưởng, thu nhập phụ...) và **Chi tiêu** (Ăn uống, di chuyển, hóa đơn, mua sắm, giải trí...).
+   - Biểu đồ cột/đường **chi tiêu theo từng ngày** trong tháng và biểu đồ **cơ cấu chi tiêu theo danh mục**.
 
 ---
 
 ## 🛠️ Công nghệ sử dụng
 
-> *Đang cập nhật — sẽ bổ sung sau khi chốt nền tảng (Web / Desktop / Mobile) và ngôn ngữ lập trình.*
-
-- **Nền tảng**: TBD
-- **Frontend / UI**: TBD
-- **Backend / Lưu trữ dữ liệu**: TBD
+- **Nền tảng**: Web App (PWA — Progressive Web App), tối ưu giao diện cho cả **máy tính** và **điện thoại**
+- **Ngôn ngữ**: JavaScript
+- **Frontend / UI**: React + Vite + Tailwind CSS
+- **Biểu đồ**: Recharts
+- **Backend / Database & Auth**: Supabase (PostgreSQL, đăng nhập cá nhân và đồng bộ dữ liệu giữa các thiết bị)
+- **Triển khai (Hosting)**: Vercel
 
 ---
 
 ## 🗺️ Lộ trình phát triển (Roadmap)
 
 - [x] Khởi tạo repository và tài liệu mô tả dự án (`README.md`)
-- [ ] Chốt nền tảng, công nghệ và thiết kế cấu trúc dữ liệu (Chu kỳ tháng – Ngày – Giao dịch)
-- [ ] Xây dựng chức năng thêm/sửa/xóa giao dịch thu, chi theo ngày
-- [ ] Xây dựng giao diện quan sát theo từng ngày trong chu kỳ 1 tháng
-- [ ] Thêm thống kê, biểu đồ và tổng kết cuối tháng
+- [x] Chốt nền tảng (Web App / PWA) và công nghệ (`React + Vite + Tailwind CSS + Supabase`)
+- [ ] **Giai đoạn 1 (MVP Local):** Chốt tính năng cốt lõi, thiết kế cấu trúc dữ liệu (Chu kỳ tháng – Ngày – Giao dịch) và xây dựng giao diện nhập/xem thu chi theo từng ngày
+- [ ] **Giai đoạn 2 (Cloud & Đồng bộ):** Kết nối Supabase để lưu trữ dữ liệu, thêm đăng nhập cá nhân và đồng bộ giữa máy tính & điện thoại
+- [ ] **Giai đoạn 3 (PWA & Phát hành):** Đóng gói PWA, bổ sung biểu đồ/tổng kết cuối tháng và triển khai lên Vercel
 
 ---
 
