@@ -2,7 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 :root {
@@ -22,18 +22,28 @@
 }
 
 .dark {
-  --color-background: #0F172A;
-  --color-foreground: #F8FAFC;
-  --color-card: #1E293B;
-  --color-muted: #273449;
-  --color-muted-foreground: #94A3B8;
-  --color-border: #334155;
-  --color-primary: #3B82F6;
+  /*Biến semantic của app*/
+  --color-background: #000000;
+  --color-foreground: #FAFAFA;
+  --color-card: #0A0A0A;
+  --color-muted: #171717;
+  --color-muted-foreground: #A3A3A3;
+  --color-border: #262626;
+  --color-primary: #0062ff;
   --color-accent: #60A5FA;
   --color-income: #34D399;
-  --color-expense: #F87171;
+  --color-expense: #ff4c4c;
   --color-transfer: #60A5FA;
   --color-warning: #FBBF24;
+
+  /*Ghi đè thang màu Slate của Tailwinv4 sang đen thuần(chỉ có tác dụng khi bật .dark)*/
+  --color-slate-950: #000000;
+  --color-slate-900: #0a0a0a;
+  --color-slate-800: #171717;
+  --color-slate-700: #262626;
+  --color-slate-600: #404040;
+  --color-slate-400: #a3a3a3;
+
   color-scheme: dark;
 }
 

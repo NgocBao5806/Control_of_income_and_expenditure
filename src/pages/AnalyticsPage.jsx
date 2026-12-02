@@ -108,8 +108,8 @@ export function AnalyticsPage({ summary, categories, theme }) {
   const activeBreakdown = computeCategoryBreakdown(scopedTxs, categories, breakdownType);
 
   const topExpenseCat = expenseBreakdown.list[0] || null;
-  const axisStroke = theme === 'dark' ? '#94A3B8' : '#64748B';
-  const gridStroke = theme === 'dark' ? '#1E293B' : '#E2E8F0';
+  const axisStroke = theme === 'dark' ? '#A3A3A3' : '#64748B';
+  const gridStroke = theme === 'dark' ? '#262626' : '#E2E8F0';
   const weeklyThresholdAvg = summary.dailyThreshold * 7;
 
   return (
