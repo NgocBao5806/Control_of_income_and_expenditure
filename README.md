@@ -161,5 +161,5 @@ Dự án được phát hành dưới giấy phép **MIT** — bạn có thể t
 ## 👤 Tác giả & Cảm ơn (Author & Acknowledgments)
 
 - **Tác giả:** Ngọc Bảo — GitHub: [@NgocBao5806](https://github.com/NgocBao5806)
-- **Liên hệ:** *(Điền email hoặc link Facebook/LinkedIn nếu bạn muốn công khai)*
+- **Liên hệ:** *baoyu582006@gmail.com*
 - **Cảm ơn:** Các thư viện mã nguồn mở tuyệt vời như [React](https://react.dev/), [Tailwind CSS](https://tailwindcss.com/), [Recharts](https://recharts.org/), [Phosphor Icons](https://phosphoricons.com/), [Supabase](https://supabase.com/) và [Vercel](https://vercel.com/).
